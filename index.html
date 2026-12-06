@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0F2A44">
+  <meta name="description" content="InduFix — Υπηρεσίες συντήρησης βιομηχανικού εξοπλισμού και αιτήματα τεχνικής υποστήριξης.">
+  <title>InduFix — Συντήρηση Βιομηχανικού Εξοπλισμού</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+
+    <!-- Μπάρα τίτλου -->
+    <header class="topbar">
+      <button class="icon-btn" id="backBtn" aria-label="Επιστροφή" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <a href="#/home" class="brand" id="brand" aria-label="InduFix αρχική">
+        <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#F26B1D"/>
+          <path d="M20.5 7.5a5 5 0 0 0-5.9 6.4l-6.6 6.6a1.8 1.8 0 0 0 2.5 2.5l6.6-6.6a5 5 0 0 0 6.4-5.9l-3 3-2.6-.4-.4-2.6 3-3z" fill="#fff"/>
+        </svg>
+        <span>InduFix</span>
+      </a>
+      <h1 class="topbar-title" id="pageTitle" hidden></h1>
+    </header>
+
+    <main id="main" tabindex="-1">
+
+      <!-- ΟΘΟΝΗ 1: ΑΡΧΙΚΗ -->
+      <section class="view" id="view-home" data-title="Αρχική">
+        <div class="hero">
+          <p class="hero-kicker">Βιομηχανική τεχνική υποστήριξη</p>
+          <h2 class="hero-title">Συντήρηση εξοπλισμού χωρίς διακοπές παραγωγής</h2>
+          <p class="hero-text">Προληπτική συντήρηση, επισκευές και διάγνωση βλαβών για εργαλειομηχανές, συμπιεστές, υδραυλικά και συστήματα αυτοματισμού.</p>
+          <a href="#/request" class="btn btn-accent btn-block btn-lg" id="homeCta">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Αίτημα Υποστήριξης
+          </a>
+        </div>
+
+        <div class="content">
+          <div class="section-head">
+            <h3>Υπηρεσίες</h3>
+            <a href="#/services" class="link">Όλες</a>
+          </div>
+          <div class="tile-list" id="homeServices"></div>
+
+          <div class="section-head">
+            <h3>Σημεία εξυπηρέτησης</h3>
+          </div>
+          <a href="#/map" class="map-teaser">
+            <span class="map-teaser-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+            </span>
+            <span class="map-teaser-text">
+              <strong>Βρείτε το κοντινότερο σημείο</strong>
+              <span>4 τεχνικά κέντρα στην Αττική</span>
+            </span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </a>
+
+          <div class="info-strip">
+            <div><strong>24/7</strong><span>για κρίσιμες βλάβες</span></div>
+            <div><strong>&lt; 4 ώρες</strong><span>μέση απόκριση</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ΟΘΟΝΗ 2: ΥΠΗΡΕΣΙΕΣ -->
+      <section class="view" id="view-services" data-title="Υπηρεσίες Συντήρησης" hidden>
+        <div class="content">
+          <p class="lead">Επιλέξτε κατηγορία για να δείτε τι περιλαμβάνει η υπηρεσία.</p>
+          <div class="accordion" id="serviceList"></div>
+        </div>
+      </section>
+
+      <!-- ΟΘΟΝΗ 3: ΑΙΤΗΜΑ ΥΠΟΣΤΗΡΙΞΗΣ -->
+      <section class="view" id="view-request" data-title="Αίτημα Υποστήριξης" hidden>
+        <div class="content">
+          <p class="lead">Τα πεδία με <span class="req">*</span> είναι υποχρεωτικά.</p>
+
+          <div class="error-summary" id="errorSummary" role="alert" tabindex="-1" hidden>
+            <strong>Ελέγξτε τα παρακάτω πεδία:</strong>
+            <ul id="errorList"></ul>
+          </div>
+
+          <form id="requestForm" novalidate>
+            <fieldset class="form-group">
+              <legend>Εξοπλισμός</legend>
+
+              <div class="field">
+                <label for="service">Υπηρεσία</label>
+                <select id="service" name="service">
+                  <option value="">Δεν είμαι σίγουρος/η</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="equipment">Τύπος εξοπλισμού <span class="req">*</span></label>
+                <select id="equipment" name="equipment" required aria-describedby="equipment-err">
+                  <option value="">Επιλέξτε…</option>
+                </select>
+                <p class="field-error" id="equipment-err"></p>
+              </div>
+
+              <div class="field">
+                <label for="description">Περιγραφή προβλήματος <span class="req">*</span></label>
+                <textarea id="description" name="description" rows="4" required minlength="20" maxlength="500"
+                  placeholder="π.χ. Ο άξονας Z κάνει θόρυβο και σταματά με σφάλμα 1012"
+                  aria-describedby="description-hint description-err"></textarea>
+                <div class="field-meta">
+                  <p class="field-hint" id="description-hint">Τουλάχιστον 20 χαρακτήρες</p>
+                  <span class="counter" id="descCounter">0/500</span>
+                </div>
+                <p class="field-error" id="description-err"></p>
+              </div>
+
+              <div class="field">
+                <span class="label" id="priority-label">Προτεραιότητα <span class="req">*</span></span>
+                <div class="segmented" role="radiogroup" aria-labelledby="priority-label" aria-describedby="priority-err">
+                  <input type="radio" id="p-low" name="priority" value="low"><label for="p-low">Χαμηλή</label>
+                  <input type="radio" id="p-med" name="priority" value="medium" checked><label for="p-med">Μεσαία</label>
+                  <input type="radio" id="p-high" name="priority" value="high"><label for="p-high">Υψηλή</label>
+                  <input type="radio" id="p-crit" name="priority" value="critical"><label for="p-crit">Κρίσιμη</label>
+                </div>
+                <p class="field-hint" id="priorityHint"></p>
+                <p class="field-error" id="priority-err"></p>
+              </div>
+
+              <div class="field">
+                <label for="point">Σημείο εξυπηρέτησης</label>
+                <select id="point" name="point">
+                  <option value="">Αυτόματη ανάθεση στο κοντινότερο</option>
+                </select>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-group">
+              <legend>Στοιχεία επικοινωνίας</legend>
+
+              <div class="field">
+                <label for="fullname">Ονοματεπώνυμο <span class="req">*</span></label>
+                <input type="text" id="fullname" name="fullname" autocomplete="name" required aria-describedby="fullname-err">
+                <p class="field-error" id="fullname-err"></p>
+              </div>
+
+              <div class="field">
+                <label for="company">Εταιρεία / Εγκατάσταση</label>
+                <input type="text" id="company" name="company" autocomplete="organization">
+              </div>
+
+              <div class="field">
+                <label for="phone">Τηλέφωνο <span class="req">*</span></label>
+                <input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel" required
+                  placeholder="π.χ. 6912345678" aria-describedby="phone-err">
+                <p class="field-error" id="phone-err"></p>
+              </div>
+
+              <div class="field">
+                <label for="email">Email <span class="req">*</span></label>
+                <input type="email" id="email" name="email" autocomplete="email" inputmode="email" required
+                  placeholder="π.χ. tech@etaireia.gr" aria-describedby="email-err">
+                <p class="field-error" id="email-err"></p>
+              </div>
+            </fieldset>
+
+            <button type="submit" class="btn btn-accent btn-block btn-lg" id="submitBtn">
+              <span class="btn-label">Υποβολή αιτήματος</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ΕΠΙΒΕΒΑΙΩΣΗ -->
+      <section class="view" id="view-done" data-title="Επιβεβαίωση" hidden>
+        <div class="content done">
+          <div class="done-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </div>
+          <h2>Το αίτημα καταχωρίστηκε</h2>
+          <p class="done-ticket">Αριθμός αιτήματος <strong id="ticketNo"></strong></p>
+          <p class="done-text" id="doneText"></p>
+          <dl class="summary" id="summary"></dl>
+          <p class="demo-note">Προσομοίωση: τα στοιχεία δεν αποστέλλονται σε διακομιστή.</p>
+          <a href="#/home" class="btn btn-primary btn-block">Επιστροφή στην αρχική</a>
+          <a href="#/request" class="btn btn-ghost btn-block" id="newRequest">Νέο αίτημα</a>
+        </div>
+      </section>
+
+      <!-- ΟΘΟΝΗ 4: ΧΑΡΤΗΣ -->
+      <section class="view view-map" id="view-map" data-title="Σημεία Εξυπηρέτησης" hidden>
+        <div id="map" role="region" aria-label="Χάρτης σημείων τεχνικής εξυπηρέτησης"></div>
+        <div class="content point-panel">
+          <p class="lead">Πατήστε ένα σημείο στον χάρτη ή στη λίστα.</p>
+          <ul class="point-list" id="pointList"></ul>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Κάτω μενού πλοήγησης -->
+    <nav class="bottom-nav" aria-label="Κύρια πλοήγηση">
+      <a href="#/home" data-nav="home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Αρχική</span>
+      </a>
+      <a href="#/services" data-nav="services">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L4 17l3 3 5.5-5.5a4 4 0 0 0 5.2-5.2l-2.4 2.4-2.3-.5-.5-2.3z"/></svg>
+        <span>Υπηρεσίες</span>
+      </a>
+      <a href="#/request" data-nav="request">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>
+        <span>Αίτημα</span>
+      </a>
+      <a href="#/map" data-nav="map">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+        <span>Χάρτης</span>
+      </a>
+    </nav>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
