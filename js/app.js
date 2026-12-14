@@ -225,8 +225,10 @@
         .map(x => `<li><a href="#" data-focus="${x.name === 'priority' ? 'p-med' : x.name}">${LABELS[x.name]}</a>: ${x.msg}</li>`)
         .join('');
       summary.hidden = false;
-      summary.focus();
-      summary.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      // Μετάβαση στο πρώτο πεδίο με λάθος· η λίστα στην κορυφή δείχνει όλα τα λάθη μαζί
+      const first = document.getElementById(errors[0].name === 'priority' ? 'p-med' : errors[0].name);
+      first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      first.focus({ preventScroll: true });
       return;
     }
     summary.hidden = true;
@@ -260,8 +262,10 @@
       btn.classList.remove('loading');
       $('.btn-label', btn).textContent = 'Υποβολή αιτήματος';
 
+      lastSubmission.time = now.toLocaleString('el-GR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
       renderDone(lastSubmission);
       resetForm();
+      clearDraft();
       location.replace('#/done');
     }, 1200);
   }
@@ -281,7 +285,9 @@
       ['Υπηρεσία', d.service ? serviceById(d.service).title : 'Θα εκτιμηθεί από τεχνικό'],
       ['Εξοπλισμός', d.equipment],
       ['Προτεραιότητα', PRIORITIES[d.priority].label],
-      ['Σημείο', d.point ? pointById(d.point).name : 'Αυτόματη ανάθεση']
+      ['Σημείο', d.point ? pointById(d.point).name : 'Αυτόματη ανάθεση'],
+      ...(d.errorCode && d.errorCode.trim() ? [['Κωδικός σφάλματος', d.errorCode.trim()]] : []),
+      ['Καταχώριση', d.time]
     ];
     $('#summary').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('');
   }
@@ -296,6 +302,31 @@
     updateCounter();
     updatePriorityHint();
   }
+
+  // Αυτόματη αποθήκευση πρόχειρου στη συσκευή (localStorage), ώστε να μη χάνονται τα στοιχεία
+  const DRAFT_KEY = 'indufix-draft';
+  function saveDraft() {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(Object.fromEntries(new FormData(form).entries()))); } catch (e) { /* χωρίς αποθήκευση */ }
+  }
+  function clearDraft() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch (e) { /* τίποτα */ }
+  }
+  function loadDraft() {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { d = null; }
+    if (!d) return;
+    Object.entries(d).forEach(([name, value]) => {
+      const el = form.elements[name];
+      if (!el) return;
+      if (name === 'priority') { const r = form.querySelector(`input[name="priority"][value="${value}"]`); if (r) r.checked = true; }
+      else el.value = value;
+    });
+    updateCounter();
+    updatePriorityHint();
+  }
+  form.addEventListener('input', saveDraft);
+  form.addEventListener('change', saveDraft);
+  $('#newRequest').addEventListener('click', clearDraft);
 
   /* ======================================================
      Διαδραστικός χάρτης — Leaflet + OpenStreetMap
@@ -402,6 +433,7 @@
   renderServices();
   fillFormOptions();
   updatePriorityHint();
+  loadDraft();
   $('#backBtn').addEventListener('click', goBack);
   $('#newRequest').addEventListener('click', resetForm);
   window.addEventListener('hashchange', route);
