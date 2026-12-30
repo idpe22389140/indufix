@@ -206,12 +206,14 @@
   const updateCounter = () => { $('#descCounter').textContent = `${desc.value.length}/500`; };
   desc.addEventListener('input', updateCounter);
 
-  // Υπόδειξη προτεραιότητας
+  // Προτεραιότητα: χωρίς προεπιλογή, με τις περιγραφές όλων των επιπέδων ορατές
   const updatePriorityHint = () => {
-    const p = PRIORITIES[form.priority.value];
-    $('#priorityHint').textContent = p ? p.hint : '';
+    $$('#priorityLegend li').forEach(li => li.classList.toggle('active', li.dataset.p === form.priority.value));
   };
-  $$('input[name="priority"]').forEach(r => r.addEventListener('change', updatePriorityHint));
+  $$('input[name="priority"]').forEach(r => r.addEventListener('change', () => {
+    updatePriorityHint();
+    if ($('.segmented').closest('.field').classList.contains('invalid')) validateField('priority');
+  }));
 
   form.addEventListener('submit', e => {
     e.preventDefault();
@@ -362,7 +364,8 @@
       });
       const m = L.marker(p.coords, { icon, title: p.name, alt: p.name, riseOnHover: true })
         .addTo(map)
-        .bindPopup(popupHtml(p), { maxWidth: 280, autoPanPadding: [16, 72] });
+        .bindPopup(popupHtml(p), { maxWidth: 280, autoPanPadding: [16, 72] })
+        .bindTooltip(p.name.replace('InduFix ', ''), { permanent: true, direction: 'right', offset: [4, -26], className: 'pin-label' });
       m.on('popupopen', () => setActivePoint(p.id));
       m.on('popupclose', () => setActivePoint(null));
       markers[p.id] = m;
@@ -375,7 +378,7 @@
       <li>
         <button class="point-card" data-id="${p.id}">
           <span class="point-num">${i + 1}</span>
-          <span class="tile-text"><strong>${p.name}</strong><span>${p.area}</span></span>
+          <span class="tile-text"><strong>${p.name}</strong><span>${p.area}</span><span class="point-hours">${p.hours}</span></span>
           ${ICONS.chev}
         </button>
       </li>`).join('');
