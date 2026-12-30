@@ -227,7 +227,11 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 .field-error::before { content: "⚠ "; }
 .field-meta { display: flex; justify-content: space-between; gap: var(--s2); margin-top: var(--s1); }
 .field-hint, .counter { font-size: var(--fs-caption); color: var(--c-muted); }
-#priorityHint { margin-top: var(--s2); }
+.priority-legend { list-style: none; margin: var(--s2) 0 0; padding: 0; display: grid; gap: 2px; font-size: var(--fs-caption); color: var(--c-muted); }
+.priority-legend strong { font-weight: 500; }
+.priority-legend li.active { color: var(--c-primary); }
+.priority-legend li.active strong { font-weight: 700; }
+.priority-legend li[data-p="critical"].active { color: var(--c-error); }
 
 .segmented { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s1); background: var(--c-bg); padding: var(--s1); border-radius: var(--radius-sm); }
 .segmented input { position: absolute; opacity: 0; pointer-events: none; }
@@ -289,6 +293,12 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c
 }
 .pin-inner span { transform: rotate(45deg); color: #fff; font: 700 15px var(--font); }
 .pin.active .pin-inner { background: var(--c-accent); }
+.leaflet-tooltip.pin-label {
+  background: var(--c-surface); color: var(--c-primary); border: 0; border-radius: 6px;
+  padding: 2px 8px; font: 700 13px var(--font); box-shadow: 0 1px 4px rgba(0,0,0,.25);
+}
+.leaflet-tooltip.pin-label::before { display: none; }
+.tile-text .point-hours { font-size: var(--fs-caption); color: var(--c-muted); }
 
 /* Popup */
 .leaflet-popup-content-wrapper { border-radius: var(--radius); }
