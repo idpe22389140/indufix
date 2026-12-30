@@ -133,11 +133,16 @@
                 <span class="label" id="priority-label">Προτεραιότητα <span class="req">*</span></span>
                 <div class="segmented" role="radiogroup" aria-labelledby="priority-label" aria-describedby="priority-err">
                   <input type="radio" id="p-low" name="priority" value="low"><label for="p-low">Χαμηλή</label>
-                  <input type="radio" id="p-med" name="priority" value="medium" checked><label for="p-med">Μεσαία</label>
+                  <input type="radio" id="p-med" name="priority" value="medium"><label for="p-med">Μεσαία</label>
                   <input type="radio" id="p-high" name="priority" value="high"><label for="p-high">Υψηλή</label>
                   <input type="radio" id="p-crit" name="priority" value="critical"><label for="p-crit">Κρίσιμη</label>
                 </div>
-                <p class="field-hint" id="priorityHint"></p>
+                <ul class="priority-legend" id="priorityLegend">
+                  <li data-p="low"><strong>Χαμηλή:</strong> δεν επηρεάζει την παραγωγή</li>
+                  <li data-p="medium"><strong>Μεσαία:</strong> μειωμένη απόδοση</li>
+                  <li data-p="high"><strong>Υψηλή:</strong> σταματά συχνά</li>
+                  <li data-p="critical"><strong>Κρίσιμη:</strong> σταμάτησε η παραγωγή ή κίνδυνος ασφάλειας</li>
+                </ul>
                 <p class="field-error" id="priority-err"></p>
               </div>
 
